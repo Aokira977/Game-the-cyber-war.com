@@ -1,0 +1,1657 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PHANTOM: CYBER WAR</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020611;color:white;font-family:Arial,sans-serif;touch-action:none;user-select:none}
+button{font:inherit;cursor:pointer;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{width:100%;height:100%;display:block}
+#top{position:absolute;z-index:5;top:env(safe-area-inset-top,0);left:0;right:0;height:42px;background:#030a15ed;border-bottom:1px solid #17617b;display:flex;align-items:center;justify-content:space-between;padding:0 9px}
+.brand{color:#00eaff;font-size:14px;font-weight:900;letter-spacing:2px}
+#levelName{font-size:9px;color:#b6d6e8;text-align:center}
+.topbtn{background:#102a40;border:1px solid #00b9d6;color:#00eaff;padding:7px;font-size:10px}
+#hud{position:absolute;z-index:5;top:50px;left:8px;width:116px;background:#06101de8;border:1px solid #31566b;padding:7px}
+.stat{font-size:9px;display:flex;justify-content:space-between;margin:3px 0}
+.bar{height:6px;background:#28394b;margin-bottom:6px}
+.fill{height:100%;width:100%;background:#42ffac}
+#hp{background:#ff365d}
+#energy{background:#00eaff}
+#bossfill{background:#ff315d}
+#objective{position:absolute;z-index:5;right:8px;top:50px;max-width:45%;background:#06101de8;border-right:2px solid #00eaff;padding:8px;text-align:right;font-size:10px;line-height:1.5}
+#bossbar{position:absolute;z-index:5;top:103px;left:50%;transform:translateX(-50%);width:min(280px,75%);background:#170a16ed;border:1px solid #ff315d;padding:6px}
+#controls{position:absolute;z-index:10;left:0;right:0;bottom:calc(7px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px;pointer-events:none}
+.group{display:flex;gap:5px;pointer-events:auto;align-items:flex-end}
+.ctrl{width:43px;height:43px;border-radius:50%;background:#09263cef;border:2px solid #00dff3;color:white;font-size:15px;box-shadow:0 0 13px #00dfff44;opacity:.9}
+.ctrl:active,.ctrl.down{background:#00a9c7;color:#00101a}
+#shoot{width:49px;height:49px;background:#3b1025;border-color:#ff315d;font-size:10px;font-weight:bold}
+#jump{width:43px;height:43px;font-size:9px}
+#skill{width:45px;height:45px;font-size:9px;border-color:#a45cff;background:#291342}
+#ult{width:49px;height:49px;font-size:9px;font-weight:bold;border-color:#ffb52e;background:#46220d}
+#terminal{position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,94vw);background:#040c17f7;border:1px solid #00eaff;box-shadow:0 0 30px #00eaff55;border-radius:5px;overflow:hidden}
+.termhead{padding:10px;background:#0d2b40;color:#00eaff;font-size:11px;font-weight:bold;display:flex;justify-content:space-between}
+#log{padding:10px;height:110px;overflow:auto;font-size:11px;color:#c6dce9;line-height:1.6}
+.termform{display:flex;border-top:1px solid #31546a}
+#cmd{flex:1;min-width:0;background:#06111e;border:0;color:#00eaff;padding:13px;outline:0;font-size:13px;touch-action:auto}
+#run{background:#07536d;color:white;border:0;padding:0 17px;font-weight:bold}
+#hint{padding:8px;color:#a7c1d0;font-size:10px}
+#timer{color:#ff4c68;font-size:17px;font-weight:900;text-align:center;padding:5px}
+#dialogue{position:absolute;z-index:25;bottom:calc(85px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(650px,94vw);background:#061321f5;border:1px solid #00eaff;padding:12px;box-shadow:0 0 25px #00eaff22}
+#speaker{color:#00eaff;font-weight:bold;font-size:11px;margin-bottom:7px}
+#words{font-size:13px;line-height:1.55;min-height:35px}
+#next{display:block;margin:7px 0 0 auto;padding:7px 15px;background:#07506a;color:white;border:1px solid #00eaff}
+#dialogue.flashback{background:linear-gradient(135deg,#17162c,#30233d,#111827);border-color:#d5b5ff;box-shadow:0 0 35px #a879ff66}
+#dialogue.flashback #speaker{color:#d5b5ff}
+#interact{position:absolute;z-index:10;right:15px;bottom:calc(85px + env(safe-area-inset-bottom,0px));padding:10px;background:#123b32;border:1px solid #43ffad;color:#43ffad;display:none}
+#toast{position:absolute;z-index:22;top:42%;left:50%;transform:translate(-50%,-50%);padding:12px 18px;background:#031321f2;border:1px solid #43ffad;color:#43ffad;font-size:12px;text-align:center;pointer-events:none}
+#overlay{position:absolute;z-index:50;inset:0;background:#020711ed;display:flex;align-items:center;justify-content:center;padding:15px;text-align:center}
+.card{width:min(440px,95vw);max-height:90vh;overflow:auto;padding:23px;background:#0a192a;border:1px solid #00eaff;box-shadow:0 0 35px #00dfff33}
+.logo{font-size:clamp(38px,11vw,70px);font-weight:900;letter-spacing:5px;color:#00eaff;text-shadow:0 0 25px #00eaff}
+.sub{font-size:11px;letter-spacing:4px;color:#a7c7d8;margin:10px}
+.menuBtn{display:block;width:100%;padding:14px;margin:10px 0;background:#0c2c41;border:1px solid #00eaff;color:#00eaff;font-weight:bold}
+.hidden{display:none!important}
+#rotateNotice{display:none;position:fixed;inset:0;z-index:9999;background:#020711;color:#00eaff;align-items:center;justify-content:center;text-align:center;padding:25px}
+#rotateNotice p{color:#b6d6e8;font-size:13px;line-height:1.6}
+@media(orientation:portrait) and (max-width:1100px){
+ #rotateNotice{display:flex}
+}
+@media(max-width:700px) and (orientation:landscape){
+ #controls{padding:0 6px;bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+ .group{gap:3px}
+ .ctrl{width:38px;height:38px}
+ #jump{width:39px;height:39px}
+ #shoot{width:43px;height:43px}
+ #skill{width:41px;height:41px}
+ #ult{width:44px;height:44px}
+ #dialogue{bottom:60px;padding:9px}
+ #words{font-size:12px}
+ #interact{bottom:60px}
+}
+</style>
+</head>
+<body>
+
+<div id="game" class="hidden">
+ <canvas id="c"></canvas>
+
+ <div id="top">
+  <div class="brand">PHANTOM</div>
+  <div id="levelName">CYBER WAR</div>
+  <div>
+   <button class="topbtn" id="audio">♫ ON</button>
+   <button class="topbtn" id="pause">Ⅱ</button>
+  </div>
+ </div>
+
+ <div id="hud">
+  <div class="stat"><span>HEALTH</span><span id="hpnum">100</span></div>
+  <div class="bar"><div id="hp" class="fill"></div></div>
+  <div class="stat"><span>ENERGY</span><span id="enNum">100</span></div>
+  <div class="bar"><div id="energy" class="fill"></div></div>
+ </div>
+
+ <div id="objective">
+  <b style="color:#00eaff">OBJECTIVE</b><br>
+  <span id="obj">Explore the area</span>
+ </div>
+
+ <div id="bossbar" class="hidden">
+  <div class="stat"><span id="bossTitle">BOSS</span><span id="bossNum">100</span></div>
+  <div class="bar"><div id="bossfill" class="fill"></div></div>
+ </div>
+
+ <div id="terminal" class="hidden">
+  <div class="termhead">
+   <span>PHANTOM COMBAT TERMINAL</span>
+   <button id="close" style="background:none;border:0;color:white">✕</button>
+  </div>
+  <div id="timer" class="hidden">7.0</div>
+  <div id="log">SYSTEM READY.</div>
+  <div class="termform">
+   <input id="cmd" autocomplete="off" placeholder="Enter command...">
+   <button id="run">EXECUTE</button>
+  </div>
+  <div id="hint">SIMULATED GAME TERMINAL</div>
+ </div>
+
+ <div id="dialogue" class="hidden">
+  <div id="speaker">PHANTOM</div>
+  <div id="words"></div>
+  <button id="next">NEXT ▶</button>
+ </div>
+
+ <button id="interact">ENTER NEXT AREA ▶</button>
+ <div id="toast" class="hidden"></div>
+
+ <div id="controls">
+  <div class="group">
+   <button class="ctrl" id="left">◀</button>
+   <button class="ctrl" id="right">▶</button>
+  </div>
+  <div class="group">
+   <button class="ctrl" id="jump">JUMP</button>
+   <button class="ctrl" id="shoot">SHOOT</button>
+   <button class="ctrl" id="skill">SKILL</button>
+   <button class="ctrl" id="ult">ULT</button>
+  </div>
+ </div>
+</div>
+
+<div id="overlay">
+ <div class="card">
+  <div class="logo">PHANTOM</div>
+  <div class="sub">CYBER WAR — STORY RPG</div>
+  <p>THE LAST FIREWALL</p>
+  <button class="menuBtn" id="start">START GAME</button>
+  <button class="menuBtn" id="help">HOW TO PLAY</button>
+  <p style="font-size:10px;color:#9db6c7">A GAME CREATED BY FIRMANSYAH</p>
+ </div>
+</div>
+
+<div id="rotateNotice" class="hidden">
+ <div>
+  <div style="font-size:45px">📱 ↻</div>
+  <h2>LANDSCAPE MODE</h2>
+  <p>Browser tidak mengizinkan rotasi otomatis. Coba buka game dalam fullscreen atau putar perangkat ke landscape.</p>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const canvas=$("c"),ctx=canvas.getContext("2d");
+let W=innerWidth,H=innerHeight,DPR=1;
+
+function resize(){
+ W=innerWidth;H=innerHeight;
+ DPR=Math.min(devicePixelRatio||1,2);
+ canvas.width=W*DPR;
+ canvas.height=H*DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener("resize",resize);
+resize();
+
+async function requestLandscape(){
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+   await document.documentElement.requestFullscreen();
+  }
+ }catch(e){}
+ try{
+  if(screen.orientation&&screen.orientation.lock){
+   await screen.orientation.lock("landscape");
+  }
+ }catch(e){}
+ checkOrientation();
+}
+
+function checkOrientation(){
+ if(innerWidth>innerHeight){
+  $("rotateNotice").classList.add("hidden");
+ }else{
+  $("rotateNotice").classList.remove("hidden");
+ }
+}
+addEventListener("orientationchange",checkOrientation);
+addEventListener("resize",checkOrientation);
+
+const levels=[
+ {name:"ABANDONED NEON CITY",width:2300,sky:"#08182d",accent:"#00eaff",floor:"#263c52",kind:0,cmd:["phantom.scan --signal","phantom.recover --fragment","phantom.unlock --gate"]},
+ {name:"UNDERGROUND SERVER LAB",width:2500,sky:"#081b22",accent:"#36ffb2",floor:"#203d42",kind:1,cmd:["phantom.connect --server","phantom.power --restore","phantom.secure --core"]},
+ {name:"INDUSTRIAL WARZONE",width:2800,sky:"#24131a",accent:"#ff9d35",floor:"#45313a",kind:2,cmd:["phantom.trace --origin","phantom.disable --turret","phantom.unlock --sector"]},
+ {name:"CYBER FORTRESS",width:3000,sky:"#170b20",accent:"#ff315d",floor:"#39213b",kind:3,cmd:[]},
+ {name:"FIRMANN'S APOCALYPSE HQ",width:3800,sky:"#100613",accent:"#ff174f",floor:"#321322",kind:4,cmd:[]}
+];
+
+const S={
+ active:false,paused:false,level:0,
+ x:70,y:0,vx:0,vy:0,w:34,h:65,camera:0,
+ hp:100,en:100,mission:0,door:false,doorNear:false,
+ terminal:false,dialogue:false,boss:false,
+ bossKind:"firmann",bossName:"FIRMANN",bossHP:100,bossHits:0,
+ stun:false,stunTime:0,finalPhase:false,finalCinematic:false,
+ keys:{left:false,right:false},bullets:[],enemyBullets:[],
+ enemies:[],particles:[],frame:0,last:0,shake:0,
+ muted:false,won:false,regen:0,fireCooldown:0,
+ skillCD:0,ultCD:0,bossX:0,bossDir:1,bossAttack:0,
+ missionReached:false,checkpoint:0,hitCooldown:0,ground:false
+};
+
+const platforms=[];
+function lev(){return levels[S.level]}
+
+function build(){
+ platforms.length=0;
+ let floor=H-82;
+ platforms.push({x:0,y:floor,w:lev().width,h:82});
+ for(let i=0;i<10;i++){
+  platforms.push({x:260+i*290,y:floor-115-(i%3)*30,w:130,h:15});
+ }
+ S.enemies=[];
+ if(S.level===2){
+  for(let i=0;i<7;i++){
+   S.enemies.push({
+    x:450+i*310,y:floor-55,w:35,h:50,hp:3,maxHp:3,
+    dir:i%2?1:-1,min:350+i*310,max:600+i*310,
+    cd:1+Math.random()*2,alive:true
+   });
+  }
+ }
+}
+
+function rect(x,y,w,h,c){
+ ctx.fillStyle=c;
+ ctx.fillRect(x,y,w,h);
+}
+function glow(c,b=12){ctx.shadowColor=c;ctx.shadowBlur=b}
+function noglow(){ctx.shadowBlur=0}
+
+/* AUDIO */
+let AC=null,master=null,musicTimer=null,musicStep=0,musicMode="normal";
+
+function audioInit(){
+ const C=window.AudioContext||window.webkitAudioContext;
+ if(!C)return;
+ if(!AC){
+  AC=new C();
+  master=AC.createGain();
+  master.gain.value=.85;
+  const comp=AC.createDynamicsCompressor();
+  comp.threshold.value=-20;
+  comp.knee.value=20;
+  comp.ratio.value=5;
+  comp.attack.value=.01;
+  comp.release.value=.3;
+  master.connect(comp);
+  comp.connect(AC.destination);
+ }
+ if(AC.state==="suspended")AC.resume();
+}
+
+function tone(f,d=.3,type="sine",v=.15,slide=0){
+ if(!AC||S.muted)return;
+ const o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;
+ o.frequency.setValueAtTime(f,AC.currentTime);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(1,f+slide),AC.currentTime+d);
+ g.gain.setValueAtTime(.001,AC.currentTime);
+ g.gain.linearRampToValueAtTime(v,AC.currentTime+.025);
+ g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+ o.connect(g);g.connect(master);
+ o.start();o.stop(AC.currentTime+d+.02);
+}
+
+function noise(d=.2,v=.12){
+ if(!AC||S.muted)return;
+ const n=Math.floor(AC.sampleRate*d);
+ const b=AC.createBuffer(1,n,AC.sampleRate);
+ const a=b.getChannelData(0);
+ for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+ const s=AC.createBufferSource(),g=AC.createGain();
+ s.buffer=b;
+ g.gain.setValueAtTime(v,AC.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+ s.connect(g);g.connect(master);s.start();
+}
+
+function sfx(k){
+ audioInit();
+ if(k==="shoot"){tone(460,.12,"sawtooth",.13,-300);tone(90,.1,"sine",.16)}
+ if(k==="enemy")tone(140,.2,"square",.14,-70);
+ if(k==="hit"){tone(85,.3,"sawtooth",.23,-55);noise(.15,.15)}
+ if(k==="jump")tone(180,.2,"triangle",.2,260);
+ if(k==="success"){
+  [440,554,659,880].forEach((n,i)=>setTimeout(()=>tone(n,.35,"sine",.2),i*110));
+ }
+ if(k==="error")tone(90,.4,"sawtooth",.22,-60);
+ if(k==="stun"){noise(.55,.3);tone(70,.7,"sawtooth",.3,-55);tone(650,.5,"sine",.2,-400)}
+ if(k==="boom"){noise(1.5,.5);tone(48,1.5,"sawtooth",.4,-35)}
+ if(k==="victory"){
+  [392,494,587,659,784,988].forEach((n,i)=>setTimeout(()=>tone(n,.7,"sine",.2),i*180));
+ }
+}
+
+function stopMusic(){
+ if(musicTimer)clearInterval(musicTimer);
+ musicTimer=null;
+}
+
+function startMusic(mode="normal"){
+ audioInit();
+ if(!AC||S.muted)return;
+ stopMusic();
+ musicMode=mode;
+ musicStep=0;
+
+ musicTimer=setInterval(()=>{
+  if(S.muted||S.paused||(!S.active&&!S.terminal&&!S.dialogue))return;
+  const n=musicStep;
+
+  if(mode==="flashback"){
+   const chords=[[196,247,294],[175,220,262],[147,196,247],[165,220,262]];
+   const c=chords[Math.floor(n/8)%4];
+   tone(c[0],1.1,"triangle",.12);
+   if(n%2===0)tone(c[1],.9,"sine",.10);
+   if(n%4===0)tone(c[2],1.2,"sine",.08);
+   if(n%4===0)tone(55,.8,"sine",.08);
+  }
+  else if(mode==="tom"){
+   const bass=[55,55,65,49,73,65,49,55];
+   const notes=[220,196,174,196,261,220,174,196];
+   tone(bass[n%8],.42,"sawtooth",.24);
+   tone(notes[n%8],.3,"triangle",.12);
+   if(n%2===0)noise(.08,.12);
+   if(n%4===0)tone(75,.12,"sine",.2);
+  }
+  else if(mode==="boss"){
+   const bass=[41,41,49,36,55,41,33,49];
+   const notes=[110,82,98,73,123,92,82,65];
+   tone(bass[n%8],.5,"sawtooth",.32);
+   tone(notes[n%8],.35,"square",.12);
+   tone(notes[n%8]*2,.2,"sawtooth",.07);
+   if(n%2===0){noise(.16,.24);tone(55,.12,"sine",.22)}
+   if(n%4===0)tone(850,.16,"sawtooth",.10,-600);
+  }
+  else{
+   const bass=[55,55,73,65,49,49,65,73];
+   const chords=[[220,261,329],[196,247,293],[174,220,261],[196,246,329]];
+   const c=chords[Math.floor(n/8)%4];
+   tone(bass[n%8],.5,"triangle",.20);
+   tone(c[n%3],.38,"sawtooth",.09);
+   if(n%2===0)tone(c[(n+1)%3],.3,"sine",.08);
+   if(n%4===0){noise(.09,.12);tone(75,.12,"sine",.18)}
+  }
+  musicStep++;
+ },230);
+}
+
+$("audio").onclick=()=>{
+ S.muted=!S.muted;
+ $("audio").textContent=S.muted?"♫ OFF":"♫ ON";
+ if(S.muted)stopMusic();
+ else startMusic(musicMode);
+};
+
+/* UI */
+function updateUI(){
+ $("hpnum").textContent=Math.ceil(S.hp);
+ $("enNum").textContent=Math.ceil(S.en);
+ $("hp").style.width=S.hp+"%";
+ $("energy").style.width=S.en+"%";
+ $("levelName").textContent="LEVEL "+(S.level+1)+" — "+lev().name;
+
+ if(S.boss){
+  $("obj").textContent=S.stun?"TYPE THE COMMAND!":
+   S.finalPhase?"SURVIVE THE FINAL PHASE":"STUN "+S.bossName+" WITH YOUR SHOTS";
+ }else if(S.level===3){
+  $("obj").textContent=S.door?"REACH THE EXIT":"DEFEAT TOM";
+ }else{
+  $("obj").textContent=S.mission>=3?"REACH THE EXIT":lev().cmd[S.mission];
+ }
+
+ $("bossbar").classList.toggle("hidden",!S.boss);
+ $("bossTitle").textContent=S.bossName+" — CORE";
+ $("bossNum").textContent=Math.ceil(S.bossHP);
+ $("bossfill").style.width=S.bossHP+"%";
+}
+
+function toast(t){
+ $("toast").textContent=t;
+ $("toast").classList.remove("hidden");
+ clearTimeout(toast.t);
+ toast.t=setTimeout(()=>$("toast").classList.add("hidden"),1700);
+}
+
+function log(t,c){
+ let d=document.createElement("div");
+ d.textContent="> "+t;
+ if(c)d.style.color=c;
+ $("log").appendChild(d);
+ $("log").scrollTop=$("log").scrollHeight;
+}
+
+function openTerminal(){
+ if(S.paused||S.dialogue)return;
+ S.terminal=true;
+ S.active=false;
+ $("terminal").classList.remove("hidden");
+ $("cmd").focus();
+}
+
+function closeTerminal(){
+ S.terminal=false;
+ $("terminal").classList.add("hidden");
+ if(!S.paused&&!S.dialogue&&!S.finalCinematic){
+  S.active=true;
+ }
+}
+
+function toggleTerminal(){
+ if(S.terminal){
+  closeTerminal();
+ }else if(S.missionReached||S.stun){
+  openTerminal();
+ }else{
+  toast("NO ACTIVE TERMINAL");
+ }
+}
+$("close").onclick=closeTerminal;
+
+function say(lines,cb,flash=false){
+ S.active=false;
+ S.dialogue=true;
+ S.lines=lines;
+ S.di=0;
+ S.dialogueCb=cb;
+ $("dialogue").classList.remove("hidden");
+ $("dialogue").classList.toggle("flashback",flash);
+ drawDialogue();
+}
+
+function drawDialogue(){
+ let v=S.lines[S.di];
+ if(!v){
+  $("dialogue").classList.add("hidden");
+  $("dialogue").classList.remove("flashback");
+  S.dialogue=false;
+  const cb=S.dialogueCb;
+  S.dialogueCb=null;
+  if(cb)cb();
+  return;
+ }
+ $("speaker").textContent=v[0];
+ $("words").textContent=v[1];
+}
+$("next").onclick=()=>{S.di++;drawDialogue()};
+
+/* FLASHBACK */
+function playFamilyFlashback(callback){
+ startMusic("flashback");
+ say([
+  ["FLASHBACK — 8 TAHUN LALU","Sebuah rumah kecil. Hujan turun di luar jendela."],
+  ["TOM KECIL","Kak Phantom! Tunggu aku!"],
+  ["PHANTOM KECIL","Cepat, Tom! Kita harus menyelesaikan permainan ini!"],
+  ["FIRMANN MUDA","Kalian berdua selalu saja berisik."],
+  ["TOM KECIL","Kak Firmann, lihat! Aku berhasil mengalahkan level terakhir!"],
+  ["FIRMANN MUDA","Bagus. Tapi jangan sombong dulu."],
+  ["PHANTOM KECIL","Besok kita main bersama lagi, kan?"],
+  ["FIRMANN MUDA","Tentu. Kita bertiga adalah satu tim."],
+  ["TOM KECIL","Janji, Kak?"],
+  ["FIRMANN MUDA","Janji."],
+  ["NARATOR","Beberapa tahun kemudian, sebuah insiden memisahkan ketiga saudara itu."],
+  ["PHANTOM","Aku masih ingat janji itu..."],
+  ["PHANTOM","Tapi kenapa semuanya berubah?"],
+  ["NARATOR","Ingatan itu berakhir. Phantom kembali ke masa sekarang."]
+ ],()=>{
+  startMusic("tom");
+  if(callback)callback();
+ },true);
+}
+
+/* START */
+async function start(){
+ await requestLandscape();
+ audioInit();
+ stopMusic();
+
+ Object.assign(S,{
+  active:false,paused:false,level:0,x:70,y:0,vx:0,vy:0,camera:0,
+  hp:100,en:100,mission:0,door:false,doorNear:false,
+  boss:false,bossKind:"firmann",bossName:"FIRMANN",
+  bossHP:100,bossHits:0,stun:false,finalPhase:false,
+  finalCinematic:false,won:false,bullets:[],enemyBullets:[],
+  particles:[],keys:{left:false,right:false},
+  skillCD:0,ultCD:0,checkpoint:0,hitCooldown:0,
+  ground:false,missionReached:false,fireCooldown:0
+ });
+
+ $("overlay").classList.add("hidden");
+ $("game").classList.remove("hidden");
+ closeTerminal();
+ $("bossbar").classList.add("hidden");
+ $("timer").classList.add("hidden");
+
+ resize();
+ build();
+ updateUI();
+ startMusic("normal");
+
+ say([
+  ["PHANTOM","Koneksi berhasil. Aku sudah memasuki Distrik Cyber 09."],
+  ["PHANTOM","Ada lima sektor yang harus kulewati. Sinyal ancaman berasal dari pusat jaringan."],
+  ["SYSTEM","LEVEL 1: ABANDONED NEON CITY."],
+  ["PHANTOM","Aku harus mencari tahu siapa yang berada di balik jaringan ini."],
+  ["PHANTOM","Dan aku merasa... seseorang dari masa laluku terlibat."]
+ ],()=>S.active=true);
+}
+$("start").onclick=start;
+
+$("help").onclick=()=>overlay("HOW TO PLAY",
+ "◀ ▶ bergerak. JUMP melompat. SHOOT menembak. SKILL menembakkan tiga proyektil. ULT menembakkan energi besar. E membuka dan menutup terminal. Selesaikan misi untuk membuka pintu. Level 4 dan 5 memiliki boss.",
+ [{label:"BACK",fn:menu}]);
+
+function overlay(title,body,buttons){
+ $("overlay").innerHTML="";
+ let card=document.createElement("div");
+ card.className="card";
+ let h=document.createElement("h2");
+ h.textContent=title;
+ card.appendChild(h);
+ let p=document.createElement("p");
+ p.innerHTML=body;
+ card.appendChild(p);
+ buttons.forEach(b=>{
+  let x=document.createElement("button");
+  x.className="menuBtn";
+  x.textContent=b.label;
+  x.onclick=b.fn;
+  card.appendChild(x);
+ });
+ $("overlay").appendChild(card);
+ $("overlay").classList.remove("hidden");
+}
+
+function menu(){
+ stopMusic();
+ S.active=false;
+ S.boss=false;
+ $("game").classList.add("hidden");
+ $("overlay").innerHTML=
+ '<div class="card"><div class="logo">PHANTOM</div><div class="sub">CYBER WAR — STORY RPG</div><p>THE LAST FIREWALL</p><button class="menuBtn" id="start">START GAME</button><button class="menuBtn" id="help">HOW TO PLAY</button></div>';
+ $("overlay").classList.remove("hidden");
+ $("start").onclick=start;
+ $("help").onclick=()=>overlay("HOW TO PLAY","Gunakan tombol gerak, lompat, tembak, skill, dan ultimate.",[{label:"BACK",fn:menu}]);
+}
+
+/* MISSION */
+function missionCheck(){
+ if(S.boss||S.level>=3||S.mission>=3||S.terminal)return;
+ const target=[480,1050,1670][S.mission];
+ if(S.x>=target){
+  S.active=false;
+  $("log").innerHTML="";
+  log("MISSION NODE FOUND.");
+  log("REQUIRED COMMAND: "+lev().cmd[S.mission],"#00eaff");
+  $("hint").textContent="Ketik command persis seperti petunjuk di atas.";
+  S.missionReached=true;
+  openTerminal();
+  updateUI();
+ }
+}
+
+function runCommand(){
+ let v=$("cmd").value.trim().toLowerCase();
+ if(!v)return;
+ $("cmd").value="";
+ log(v);
+ if(S.boss){bossCommand(v);return}
+
+ if(v===lev().cmd[S.mission]){
+  log("ACCESS GRANTED. OBJECTIVE COMPLETE.","#43ffad");
+  sfx("success");
+  S.mission++;
+  S.en=Math.min(100,S.en+15);
+  S.missionReached=false;
+  closeTerminal();
+  updateUI();
+
+  if(S.mission===3){
+   S.door=true;
+   toast("EXIT GATE UNLOCKED");
+   say([
+    ["SYSTEM","ALL OBJECTIVES COMPLETE."],
+    ["PHANTOM","Pintu keluar terbuka. Aku harus melanjutkan perjalanan."]
+   ],()=>S.active=true);
+  }else{
+   say([
+    ["PHANTOM","Sistem berhasil diamankan."],
+    ["PHANTOM","Lanjut ke terminal berikutnya."]
+   ],()=>S.active=true);
+  }
+ }else{
+  log("ACCESS DENIED — CHECK COMMAND.","#ff315d");
+  sfx("error");
+ }
+}
+$("run").onclick=runCommand;
+$("cmd").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){e.preventDefault();runCommand()}
+});
+
+/* LEVEL TRANSITION */
+function nextLevel(){
+ if(!S.doorNear||!S.door)return;
+ S.active=false;
+ sfx("success");
+
+ say([["SYSTEM","TRANSFERRING TO NEXT SECTOR..."]],()=>{
+  S.level++;
+  S.checkpoint=S.level;
+  S.x=70;S.y=0;S.vy=0;S.camera=0;
+  S.mission=0;S.door=false;S.doorNear=false;
+  S.bullets=[];S.enemyBullets=[];
+  S.skillCD=0;S.ultCD=0;S.hitCooldown=0;
+  S.boss=false;
+  build();
+  updateUI();
+
+  if(S.level===3){startBoss("tom");return}
+  if(S.level===4){startBoss("firmann");return}
+
+  startMusic("normal");
+  say([
+   ["SYSTEM","AREA LOADED: "+lev().name],
+   ["PHANTOM","Lingkungan ini jauh lebih berbahaya."],
+   ["PHANTOM","Aku harus terus bergerak."]
+  ],()=>S.active=true);
+ });
+}
+$("interact").onclick=nextLevel;
+
+/* PLAYER ATTACKS */
+function shoot(){
+ if(!S.active||S.paused||S.dialogue||S.terminal||S.fireCooldown>0)return;
+ S.fireCooldown=.22;
+ sfx("shoot");
+ S.bullets.push({x:S.x+S.w/2,y:S.y+30,vx:650,life:1.5,damage:1,power:1});
+}
+
+function useSkill(){
+ if(!S.active||S.terminal||S.dialogue||S.skillCD>0)return;
+ S.skillCD=2;
+ sfx("shoot");
+ for(let i=-1;i<=1;i++){
+  S.bullets.push({
+   x:S.x+S.w,y:S.y+30+i*13,
+   vx:650,life:1.5,damage:1,power:1
+  });
+ }
+ toast("CYBER BURST!");
+}
+
+function useUltimate(){
+ if(!S.active||S.terminal||S.dialogue||S.ultCD>0||S.en<15)return;
+ S.ultCD=5;
+ S.en-=15;
+ sfx("stun");
+ S.bullets.push({
+  x:S.x+S.w,y:S.y+28,vx:850,life:2,
+  damage:3,power:3,ultimate:true
+ });
+ toast("PHANTOM OVERLOAD!");
+}
+
+/* DAMAGE */
+function hitPlayer(dmg){
+ if(S.finalCinematic||S.hitCooldown>0)return;
+ S.hp=Math.max(0,S.hp-dmg);
+ S.hitCooldown=.7;
+ S.shake=3;
+ sfx("hit");
+ if(S.hp<=0)gameOver();
+ updateUI();
+}
+
+/* ENEMIES */
+function enemyShoot(e){
+ S.enemyBullets.push({
+  x:e.x,y:e.y+20,
+  vx:S.x<e.x?-250:250,
+  life:3,damage:3
+ });
+ sfx("enemy");
+}
+
+function updateEnemies(dt){
+ for(let e of S.enemies){
+  if(!e.alive)continue;
+  e.x+=e.dir*75*dt;
+  if(e.x<e.min||e.x>e.max)e.dir*=-1;
+  e.cd-=dt;
+  if(e.cd<=0&&Math.abs(S.x-e.x)<650){
+   enemyShoot(e);
+   e.cd=1.8+Math.random()*1.2;
+  }
+  if(Math.abs(S.x-e.x)<32&&Math.abs(S.y-e.y)<50)hitPlayer(3);
+ }
+}
+
+/* BOSS SYSTEM */
+function startBoss(kind){
+ S.boss=true;
+ S.bossKind=kind;
+ S.bossName=kind==="tom"?"TOM":"FIRMANN";
+ S.bossHP=100;
+ S.bossHits=0;
+ S.stun=false;
+ S.finalPhase=false;
+ S.bossX=S.x+550;
+ S.bossDir=-1;
+ S.bossAttack=1.5;
+ $("bossbar").classList.remove("hidden");
+ updateUI();
+
+ if(kind==="tom"){
+  startMusic("tom");
+  say([
+   ["SYSTEM","WARNING: UNKNOWN TARGET DETECTED."],
+   ["PHANTOM","Ada seseorang di depan."],
+   ["UNKNOWN","Berhenti di sana, Phantom."],
+   ["PHANTOM","Tunjukkan dirimu!"],
+   ["TOM","Kak... akhirnya kita bertemu lagi."],
+   ["PHANTOM","Tom...?"],
+   ["TOM","Jangan panggil namaku seolah-olah tidak terjadi apa-apa."],
+   ["PHANTOM","Apa yang kamu lakukan di sini?"],
+   ["TOM","Aku bekerja untuk Firmann sekarang."],
+   ["PHANTOM","Dia kakak kita. Kenapa kamu membantunya?"],
+   ["TOM","Kamu tidak tahu apa yang sebenarnya terjadi."],
+   ["PHANTOM","Kalau begitu jelaskan!"],
+   ["TOM","Aku sudah terlalu jauh untuk kembali."],
+   ["SYSTEM","BOSS DETECTED: TOM — THE LOST BROTHER."]
+  ],()=>playFamilyFlashback(()=>S.active=true));
+ }else{
+  startMusic("boss");
+  say([
+   ["SYSTEM","WARNING: FINAL SECTOR DETECTED."],
+   ["PHANTOM","Jadi ini tempat persembunyianmu, Firmann."],
+   ["FIRMANN","Kamu sudah tumbuh jauh lebih kuat, Phantom."],
+   ["PHANTOM","Aku datang untuk membawa Tom pulang."],
+   ["FIRMANN","Tom sudah memilih jalannya sendiri."],
+   ["PHANTOM","Kamu memanfaatkan adik kita."],
+   ["FIRMANN","Kamu hanya melihat apa yang ingin kamu lihat."],
+   ["PHANTOM","Aku melewati semua sektor ini untuk mencari jawaban."],
+   ["FIRMANN","Dan sekarang kamu berdiri di hadapanku."],
+   ["PHANTOM","Kenapa kamu menghancurkan semua yang kita miliki?"],
+   ["FIRMANN","Karena dunia ini tidak pernah memberi kita kesempatan."],
+   ["PHANTOM","Kita bisa memperbaikinya tanpa menghancurkan semuanya."],
+   ["FIRMANN","Kata-kata itu tidak akan mengubah apa pun."],
+   ["PHANTOM","Kamu masih kakakku."],
+   ["FIRMANN","Jangan bawa-bawa masa lalu!"],
+   ["SYSTEM","FINAL BATTLE — BREAK FIRMANN'S CORE."]
+  ],()=>S.active=true);
+ }
+}
+
+/* TOM DEFEAT */
+function tomDefeated(){
+ S.boss=false;
+ S.stun=false;
+ S.active=false;
+ S.bossHP=0;
+ S.mission=3;
+ S.door=true;
+ $("bossbar").classList.add("hidden");
+ $("timer").classList.add("hidden");
+ closeTerminal();
+ stopMusic();
+ sfx("success");
+
+ say([
+  ["TOM","Kak... aku sudah kalah."],
+  ["PHANTOM","Tom, aku tidak ingin melawanmu."],
+  ["TOM","Aku tahu. Tapi aku harus menghentikan Firmann."],
+  ["PHANTOM","Kenapa kamu masih membelanya?"],
+  ["TOM","Karena ada sesuatu yang belum kamu ketahui."],
+  ["TOM","Firmann tidak pernah menceritakan semuanya kepadamu."],
+  ["PHANTOM","Apa maksudmu?"],
+  ["TOM","Kakak kita menunggumu di pusat markas."],
+  ["PHANTOM","Tom... ikut denganku."],
+  ["TOM","Belum sekarang. Pergilah, Kak."],
+  ["SYSTEM","TOM DEFEATED — EXIT GATE UNLOCKED."]
+ ],()=>{
+  S.boss=false;
+  S.active=true;
+  startMusic("normal");
+  toast("TOM DEFEATED");
+  updateUI();
+ });
+}
+
+function stunBoss(){
+ if(S.stun||!S.boss)return;
+ S.stun=true;
+ S.active=true;
+ S.stunTime=7;
+ S.bossHits=0;
+ S.bossAttack=0;
+ S.shake=10;
+ sfx("stun");
+ $("log").innerHTML="";
+ log(S.bossName+" CORE DISABLED TEMPORARILY!","#43ffad");
+
+ let required;
+ if(S.bossKind==="tom"){
+  required=S.finalPhase?"phantom.execute --save-tom":"phantom.pulse --break-tom-core";
+ }else{
+  required=S.finalPhase?"phantom.execute --final-overload":"phantom.pulse --break-core";
+ }
+
+ log("REQUIRED COMMAND: "+required,"#00eaff");
+ $("hint").textContent="BOSS STUNNED — ENTER COMMAND BEFORE TIME RUNS OUT.";
+ $("timer").classList.remove("hidden");
+ $("timer").textContent="7.0";
+ openTerminal();
+ updateUI();
+}
+
+function bossCommand(v){
+ const required=S.bossKind==="tom"
+  ?(S.finalPhase?"phantom.execute --save-tom":"phantom.pulse --break-tom-core")
+  :(S.finalPhase?"phantom.execute --final-overload":"phantom.pulse --break-core");
+
+ if(!S.stun){
+  log("BOSS IS NOT STUNNED.","#ff315d");
+  return;
+ }
+
+ if(v===required){
+  S.stun=false;
+  closeTerminal();
+  $("timer").classList.add("hidden");
+  sfx("success");
+
+  if(S.bossKind==="tom"){
+   if(!S.finalPhase){
+    S.bossHP=50;
+    S.finalPhase=true;
+    S.bossHits=0;
+    S.active=false;
+    startMusic("tom");
+    say([
+     ["TOM","Kak! Jangan ikut campur!"],
+     ["PHANTOM","Aku tidak akan meninggalkanmu lagi."],
+     ["TOM","Kamu tidak mengerti apa yang terjadi!"],
+     ["PHANTOM","Kalau begitu, aku akan membantumu mengingat siapa dirimu."],
+     ["SYSTEM","TOM SECOND PHASE — SAVE YOUR BROTHER."]
+    ],()=>{S.active=true;S.bossAttack=.6;updateUI()});
+   }else{
+    tomDefeated();
+   }
+  }else{
+   if(!S.finalPhase){
+    S.bossHP=55;
+    S.finalPhase=true;
+    startFinalPhase();
+   }else{
+    S.bossHP=0;
+    finalAttack();
+   }
+  }
+ }else{
+  log("INVALID COMMAND — BOSS RECOVERING.","#ff315d");
+  sfx("error");
+  S.stun=false;
+  closeTerminal();
+  $("timer").classList.add("hidden");
+  S.bossAttack=.5;
+ }
+}
+
+function startFinalPhase(){
+ S.finalPhase=true;
+ S.stun=false;
+ S.bossHP=55;
+ S.bossHits=0;
+ closeTerminal();
+ $("timer").classList.add("hidden");
+ S.active=false;
+ S.shake=12;
+ sfx("boom");
+ startMusic("boss");
+ say([
+  ["FIRMANN","Kau berhasil merusak inti pertahananku?!"],
+  ["SYSTEM","WARNING: FINAL CORE UNSTABLE."],
+  ["FIRMANN","Kalau begitu, aku akan menggunakan seluruh energiku!"],
+  ["PHANTOM","Energinya meningkat... ini belum berakhir."],
+  ["SYSTEM","FINAL PHASE ACTIVATED."]
+ ],()=>{S.active=true;S.bossAttack=.5;updateUI()});
+}
+
+function updateBoss(dt){
+ if(!S.boss||S.stun||S.finalCinematic)return;
+ S.bossX+=S.bossDir*(S.finalPhase?155:90)*dt;
+ if(S.bossX<S.camera+W*.45)S.bossDir=1;
+ if(S.bossX>S.camera+W*.83)S.bossDir=-1;
+ S.bossAttack-=dt;
+
+ if(S.bossAttack<=0){
+  let count=S.finalPhase?5:3;
+  for(let i=0;i<count;i++){
+   let spread=(i-(count-1)/2)*55;
+   S.enemyBullets.push({
+    x:S.bossX,y:H-210+spread*.2,
+    vx:(S.x<S.bossX?-1:1)*(S.finalPhase?330:250),
+    life:3,damage:4
+   });
+  }
+  S.bossAttack=S.finalPhase?.7:1.35;
+  sfx("enemy");
+ }
+}
+
+/* FINAL CINEMATIC */
+function finalAttack(){
+ S.finalCinematic=true;
+ S.active=false;
+ closeTerminal();
+ stopMusic();
+ S.shake=18;
+ sfx("boom");
+ for(let i=0;i<150;i++){
+  particle(S.bossX,H-170,["#ff315d","#00eaff","#fff3b0","#ff9d35"][i%4]);
+ }
+ say([
+  ["SYSTEM","FINAL OVERLOAD ACCEPTED."],
+  ["PHANTOM","Semua energi... sekarang!"],
+  ["FIRMANN","TIDAK! HENTIKAN ITU!"],
+  ["SYSTEM","CORE DESTABILIZATION: 100%"],
+  ["PHANTOM","INI AKHIRNYA!"]
+ ],()=>{
+  $("dialogue").classList.add("hidden");
+  S.dialogue=false;
+  finalCinematicLoop();
+ });
+}
+
+function finalCinematicLoop(){
+ let start=performance.now();
+ function scene(now){
+  let t=(now-start)/1000;
+  draw(.016);
+  S.shake=t<2?18:Math.max(0,10-(t-2)*5);
+  ctx.save();
+
+  if(t<1.2){
+   ctx.fillStyle="#00eaff";
+   ctx.globalAlpha=Math.random()*.6;
+   ctx.fillRect(0,0,W,H);
+   ctx.globalAlpha=1;
+   ctx.fillStyle="white";
+   ctx.font="bold 24px Arial";
+   ctx.textAlign="center";
+   ctx.fillText("PHANTOM — OVERLOAD",W/2,H/2);
+  }else if(t<3.4){
+   let r=(t-1.2)*240;
+   ctx.beginPath();
+   ctx.arc(W*.7,H*.55,r,0,Math.PI*2);
+   ctx.strokeStyle="#00eaff";
+   ctx.lineWidth=18;
+   glow("#00eaff",35);
+   ctx.stroke();
+   noglow();
+   ctx.fillStyle="white";
+   ctx.font="bold 24px Arial";
+   ctx.textAlign="center";
+   ctx.fillText("FINAL STRIKE",W/2,H*.25);
+  }else if(t<5.5){
+   ctx.fillStyle="white";
+   ctx.globalAlpha=Math.max(0,1-(t-3.4)*.45);
+   ctx.fillRect(0,0,W,H);
+   ctx.globalAlpha=1;
+   for(let i=0;i<8;i++)particle(W*.5,H*.5,["#00eaff","#ff315d","#fff3b0"][i%3]);
+  }else{
+   ctx.restore();
+   stopMusic();
+   sfx("victory");
+   S.won=true;
+   overlay("FIRMANN DEFEATED",
+    "FINAL OVERLOAD COMPLETE.<br><br>"+
+    "Setelah perjalanan panjang, Phantom akhirnya menghentikan Firmann.<br>"+
+    "Tom pun bebas dari konflik keluarganya.<br><br>"+
+    "<strong style='color:#43ffad;font-size:18px'>SELAMAT HARI GURU, PAK DANU</strong><br><br>"+
+    "Game ini dibuat khusus untuk Pak Danu.<br>"+
+    "Maaf jika Firman pernah melakukan kesalahan, Pak yah.<br>"+
+    "Terima kasih sudah menjadi bagian dari perjalanan belajar saya.<br>"+
+    "(Kapan-kapan ku beliin coklat).<br><br>"+
+    "<strong>— Firmansyah</strong>",
+    [{label:"PLAY AGAIN",fn:start},{label:"MAIN MENU",fn:menu}]);
+   return;
+  }
+  ctx.restore();
+  requestAnimationFrame(scene);
+ }
+ requestAnimationFrame(scene);
+}
+
+/* PROJECTILES */
+function updateBullets(dt){
+ for(let b of S.bullets){
+  b.x+=b.vx*dt;
+  b.life-=dt;
+
+  if(S.boss){
+   if(!S.stun&&Math.abs(b.x-S.bossX)<95&&b.y>H-250){
+    b.life=0;
+    S.bossHits+=b.power||1;
+    const needed=S.bossKind==="tom"?5:6;
+    if(S.bossHits>=needed)stunBoss();
+   }
+  }else{
+   for(let e of S.enemies){
+    if(e.alive&&Math.abs(b.x-e.x)<30&&Math.abs(b.y-(e.y+20))<45){
+     b.life=0;
+     e.hp-=b.damage||1;
+     if(e.hp<=0){
+      e.alive=false;
+      sfx("success");
+      for(let i=0;i<12;i++)particle(e.x,e.y,"#ff9d35");
+     }
+     break;
+    }
+   }
+  }
+ }
+
+ S.bullets=S.bullets.filter(b=>b.life>0&&b.x>S.camera-50&&b.x<S.camera+W+100);
+
+ for(let b of S.enemyBullets){
+  b.x+=b.vx*dt;
+  b.life-=dt;
+  if(Math.abs(b.x-(S.x+17))<20&&Math.abs(b.y-(S.y+30))<35){
+   b.life=0;
+   hitPlayer(b.damage||3);
+  }
+ }
+ S.enemyBullets=S.enemyBullets.filter(b=>b.life>0);
+}
+
+/* PARTICLES */
+function particle(x,y,color){
+ let a=Math.random()*Math.PI*2,sp=80+Math.random()*450;
+ S.particles.push({
+  x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+  life:.4+Math.random()*1.2,color
+ });
+ if(S.particles.length>400)S.particles.splice(0,100);
+}
+function updateParticles(dt){
+ for(let p of S.particles){
+  p.x+=p.vx*dt;
+  p.y+=p.vy*dt;
+  p.vy+=200*dt;
+  p.life-=dt;
+ }
+ S.particles=S.particles.filter(p=>p.life>0);
+}
+
+/* PHYSICS */
+function jump(){
+ if(!S.active||S.terminal||S.dialogue||!S.ground)return;
+ S.vy=-620;
+ S.ground=false;
+ sfx("jump");
+}
+
+function physics(dt){
+ if(!S.active||S.paused||S.terminal||S.dialogue||S.finalCinematic)return;
+
+ S.vx=(S.keys.right?260:0)-(S.keys.left?260:0);
+ S.x=Math.max(0,Math.min(lev().width-S.w,S.x+S.vx*dt));
+
+ let old=S.y+S.h;
+ S.vy+=1450*dt;
+ S.y+=S.vy*dt;
+ S.ground=false;
+
+ for(let p of platforms){
+  if(S.x+S.w>p.x&&S.x<p.x+p.w&&S.vy>=0&&old<=p.y+8&&S.y+S.h>=p.y){
+   S.y=p.y-S.h;
+   S.vy=0;
+   S.ground=true;
+  }
+ }
+
+ if(S.y>H+100){
+  S.y=H-82-S.h;
+  S.vy=0;
+  hitPlayer(5);
+ }
+
+ if(S.x>S.camera+W*.35)S.camera=Math.min(lev().width-W,S.x-W*.35);
+
+ S.doorNear=S.door&&S.x>lev().width-170;
+ $("interact").style.display=S.doorNear?"block":"none";
+
+ if(!S.boss)missionCheck();
+
+ S.regen+=dt;
+ if(S.regen>1){
+  S.regen=0;
+  if(S.hp<100)S.hp=Math.min(100,S.hp+.6);
+  if(S.en<100)S.en=Math.min(100,S.en+2);
+  updateUI();
+ }
+
+ if(S.boss)updateBoss(dt);
+ else updateEnemies(dt);
+
+ updateBullets(dt);
+ updateParticles(dt);
+
+ if(S.fireCooldown>0)S.fireCooldown-=dt;
+ if(S.skillCD>0)S.skillCD-=dt;
+ if(S.ultCD>0)S.ultCD-=dt;
+ if(S.hitCooldown>0)S.hitCooldown=Math.max(0,S.hitCooldown-dt);
+
+ $("skill").textContent=S.skillCD>0?"SKILL "+S.skillCD.toFixed(1):"SKILL";
+ $("ult").textContent=S.ultCD>0?"ULT "+S.ultCD.toFixed(1):"ULT";
+
+ if(S.shake>0)S.shake*=.91;
+}
+
+/* RESTART */
+function restartCurrentLevel(){
+ const savedLevel=S.level;
+ stopMusic();
+ S.terminal=false;
+ $("terminal").classList.add("hidden");
+
+ Object.assign(S,{
+  active:false,paused:false,level:savedLevel,
+  x:70,y:0,vx:0,vy:0,camera:0,
+  hp:100,en:100,mission:0,door:false,doorNear:false,
+  boss:false,bossHP:100,bossHits:0,stun:false,
+  stunTime:0,finalPhase:false,finalCinematic:false,
+  bullets:[],enemyBullets:[],particles:[],
+  keys:{left:false,right:false},skillCD:0,ultCD:0,
+  fireCooldown:0,missionReached:false,regen:0,
+  hitCooldown:0,ground:false
+ });
+
+ $("overlay").classList.add("hidden");
+ $("game").classList.remove("hidden");
+ $("bossbar").classList.add("hidden");
+ $("timer").classList.add("hidden");
+ build();
+ updateUI();
+
+ if(savedLevel===3){
+  startBoss("tom");
+ }else if(savedLevel===4){
+  startBoss("firmann");
+ }else{
+  startMusic("normal");
+  S.active=true;
+  toast("LEVEL "+(savedLevel+1)+" RESTARTED");
+ }
+}
+
+function gameOver(){
+ S.active=false;
+ stopMusic();
+ overlay("SYSTEM FAILURE","PHANTOM DOWN. CHECKPOINT AVAILABLE.",[
+  {label:"RETRY CURRENT LEVEL",fn:restartCurrentLevel},
+  {label:"MAIN MENU",fn:menu}
+ ]);
+}
+
+/* CONTROLS */
+function bindHold(id,key){
+ let b=$(id);
+ b.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  audioInit();
+  S.keys[key]=true;
+  b.classList.add("down");
+  try{b.setPointerCapture(e.pointerId)}catch(x){}
+ });
+ let off=()=>{
+  S.keys[key]=false;
+  b.classList.remove("down");
+ };
+ b.addEventListener("pointerup",off);
+ b.addEventListener("pointercancel",off);
+ b.addEventListener("lostpointercapture",off);
+}
+bindHold("left","left");
+bindHold("right","right");
+
+$("jump").addEventListener("pointerdown",e=>{e.preventDefault();audioInit();jump()});
+$("shoot").addEventListener("pointerdown",e=>{e.preventDefault();audioInit();shoot()});
+$("skill").addEventListener("pointerdown",e=>{e.preventDefault();audioInit();useSkill()});
+$("ult").addEventListener("pointerdown",e=>{e.preventDefault();audioInit();useUltimate()});
+
+document.addEventListener("keydown",e=>{
+ if(e.target===$("cmd"))return;
+ const k=e.key.toLowerCase();
+
+ if(e.key==="ArrowLeft"||k==="a")S.keys.left=true;
+ if(e.key==="ArrowRight"||k==="d")S.keys.right=true;
+
+ if(e.key===" "||e.key==="ArrowUp"||k==="w"){
+  e.preventDefault();
+  jump();
+ }
+ if(k==="j"||k==="f")shoot();
+ if(k==="k")useSkill();
+ if(k==="l")useUltimate();
+
+ if(k==="e"){
+  if(S.doorNear&&S.door&&!S.terminal)nextLevel();
+  else toggleTerminal();
+ }
+});
+document.addEventListener("keyup",e=>{
+ const k=e.key.toLowerCase();
+ if(e.key==="ArrowLeft"||k==="a")S.keys.left=false;
+ if(e.key==="ArrowRight"||k==="d")S.keys.right=false;
+});
+addEventListener("blur",()=>{
+ S.keys.left=false;
+ S.keys.right=false;
+});
+
+$("pause").onclick=()=>{
+ if(!S.active)return;
+ S.paused=true;
+ stopMusic();
+ overlay("GAME PAUSED","Game dijeda.",[
+  {label:"RESUME",fn:()=>{
+   $("overlay").classList.add("hidden");
+   S.paused=false;
+   startMusic(musicMode);
+  }},
+  {label:"RESTART LEVEL",fn:restartCurrentLevel},
+  {label:"MAIN MENU",fn:menu}
+ ]);
+};
+
+/* BACKGROUND */
+function background(){
+ let g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,lev().sky);
+ g.addColorStop(1,"#070b18");
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,W,H);
+
+ let k=lev().kind;
+ for(let i=0;i<22;i++){
+  let x=((i*190-S.camera*.25)%(W+230)+W+230)%(W+230)-100;
+  let h=100+(i*57%230);
+  rect(x,H-82-h,105,h,["#122a42","#123036","#392b30","#301b38","#381222"][k]);
+  for(let yy=H-82-h+15;yy<H-95;yy+=26){
+   for(let xx=x+12;xx<x+95;xx+=25){
+    rect(xx,yy,8,10,lev().accent+"66");
+   }
+  }
+ }
+
+ if(k===4){
+  for(let i=0;i<7;i++){
+   let x=i*260-S.camera*.18;
+   rect(x,H-82-390,190,390,"#260d20");
+   rect(x+10,H-82-390,170,7,"#ff174f");
+   glow("#ff174f",17);
+   rect(x+18,H-82-360,150,3,"#ff174f");
+   noglow();
+   for(let y=H-82-330;y<H-110;y+=45)rect(x+25,y,135,4,"#a52b55");
+  }
+ }
+}
+
+function drawPlatforms(){
+ for(let p of platforms){
+  let x=p.x-S.camera;
+  if(x+p.w<0||x>W)continue;
+  rect(x,p.y,p.w,p.h,lev().floor);
+  rect(x,p.y,p.w,4,lev().accent);
+  rect(x,p.y+p.h-4,p.w,4,"#10121d");
+ }
+}
+
+function drawProps(){
+ let k=lev().kind;
+ for(let wx=120;wx<lev().width;wx+=320){
+  let x=wx-S.camera;
+  if(x<-100||x>W+120)continue;
+
+  if(k===0||k===1||k===4){
+   rect(x,H-235,65,153,"#101d30");
+   rect(x,H-235,65,4,lev().accent);
+   for(let j=0;j<5;j++){
+    rect(x+8,H-220+j*25,49,15,"#07101b");
+    rect(x+15,H-215+j*25,5,5,lev().accent);
+    rect(x+27,H-215+j*25,22,3,"#00aacc");
+   }
+  }else if(k===2){
+   rect(x,H-300,75,218,"#362b32");
+   rect(x+8,H-310,58,12,"#ff9d35");
+   rect(x+30,H-370,5,70,"#9b5429");
+   glow("#ff9d35",14);
+   rect(x+20,H-385,25,5,"#ff9d35");
+   noglow();
+  }else{
+   rect(x,H-290,95,208,"#26162d");
+   rect(x,H-290,95,5,"#ff315d");
+   for(let j=0;j<4;j++)rect(x+12,H-270+j*43,70,4,"#a12c57");
+  }
+ }
+}
+
+function drawDoor(){
+ let x=lev().width-100-S.camera,y=H-82;
+ rect(x,y-125,65,125,"#123b35");
+ ctx.strokeStyle="#43ffad";
+ ctx.lineWidth=4;
+ ctx.strokeRect(x,y-125,65,125);
+ glow("#43ffad",18);
+ rect(x+12,y-110,41,95,"#174b45");
+ noglow();
+ ctx.fillStyle="#43ffad";
+ ctx.font="bold 10px Arial";
+ ctx.fillText("EXIT",x+17,y-135);
+}
+
+/* PHANTOM PLAYER */
+function drawPlayer(){
+ let x=S.x-S.camera,y=S.y;
+ let moving=Math.abs(S.vx)>5&&S.ground;
+ let t=S.frame*.22;
+ let swing=moving?Math.sin(t)*.65:0;
+ let bob=moving?Math.abs(Math.sin(t*2))*3:0;
+ y+=bob;
+
+ ctx.fillStyle="#0009";
+ ctx.beginPath();
+ ctx.ellipse(x+17,H-82,22,5,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.save();
+ ctx.translate(x+12,y+48);
+ ctx.rotate(-swing);
+ rect(-6,0,12,19,"#111c2c");
+ rect(-8,16,15,4,"#718a9c");
+ ctx.restore();
+
+ ctx.save();
+ ctx.translate(x+25,y+48);
+ ctx.rotate(swing);
+ rect(-6,0,12,19,"#111c2c");
+ rect(-5,16,15,4,"#718a9c");
+ ctx.restore();
+
+ rect(x+4,y+24,27,30,"#17283a");
+ rect(x+7,y+27,21,22,"#293e51");
+ glow("#00eaff",12);
+ rect(x+15,y+33,6,6,"#00eaff");
+ noglow();
+
+ ctx.save();
+ ctx.translate(x+4,y+29);
+ ctx.rotate(swing*.8);
+ rect(-4,0,8,24,"#172638");
+ ctx.restore();
+
+ ctx.save();
+ ctx.translate(x+30,y+29);
+ ctx.rotate(-swing*.8);
+ rect(-3,0,8,24,"#172638");
+ ctx.restore();
+
+ rect(x+5,y,25,26,"#263b50");
+ glow("#00eaff",10);
+ rect(x+8,y+8,19,6,"#00eaff");
+ noglow();
+ rect(x+7,y+16,21,7,"#080e18");
+ rect(x+3,y-3,29,5,"#101c2b");
+
+ ctx.fillStyle="#00eaff";
+ ctx.font="bold 9px Arial";
+ ctx.fillText("PHANTOM",x-7,y-11);
+}
+
+/* ENEMY DRAW */
+function drawEnemy(e){
+ if(!e.alive)return;
+ let x=e.x-S.camera,y=e.y;
+ rect(x,y,35,50,"#46252e");
+ rect(x+4,y+4,27,20,"#272b39");
+ glow("#ff9d35",9);
+ rect(x+7,y+10,21,5,"#ff9d35");
+ noglow();
+ rect(x+7,y+27,8,20,"#1b1722");
+ rect(x+23,y+27,8,20,"#1b1722");
+ rect(x+(e.dir>0?31:-8),y+25,12,5,"#b8d7e5");
+
+ rect(x-3,y-15,41,6,"#11111b");
+ rect(x-2,y-14,39,4,"#54212d");
+ let ratio=Math.max(0,e.hp/e.maxHp);
+ rect(x-2,y-14,39*ratio,4,"#ff315d");
+ ctx.fillStyle="white";
+ ctx.font="bold 8px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(Math.max(0,e.hp)+"/"+e.maxHp,x+17,y-19);
+ ctx.textAlign="left";
+}
+
+/* TOM CHARACTER — CANVAS DRAWING */
+function drawTom(x,y){
+ const bob=Math.sin(S.frame*.12)*4;
+ y+=bob;
+
+ // Bayangan
+ ctx.fillStyle="#0009";
+ ctx.beginPath();
+ ctx.ellipse(x+23,H-82,29,6,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Kaki kiri dan kanan
+ rect(x+7,y+76,13,23,"#101827");
+ rect(x+28,y+76,13,23,"#101827");
+ rect(x+4,y+94,19,6,"#07111c");
+ rect(x+26,y+94,20,6,"#07111c");
+
+ // Hoodie biru gelap
+ rect(x+3,y+34,43,48,"#102d46");
+ rect(x+8,y+39,33,34,"#17405b");
+ rect(x+4,y+34,41,5,"#23617d");
+
+ // Tali hoodie
+ rect(x+18,y+43,3,17,"#8adfff");
+ rect(x+28,y+43,3,17,"#8adfff");
+
+ // Lengan
+ rect(x-3,y+43,11,34,"#123650");
+ rect(x+42,y+43,11,34,"#123650");
+ rect(x-4,y+72,12,8,"#a6d8e9");
+ rect(x+42,y+72,12,8,"#a6d8e9");
+
+ // Kepala dan tudung
+ rect(x+9,y+5,31,34,"#bdc9d4");
+ rect(x+5,y+2,39,10,"#0a2033");
+ rect(x+7,y+7,35,7,"#153c56");
+
+ // Masker
+ rect(x+10,y+19,29,17,"#09121d");
+ rect(x+13,y+22,9,5,"#00eaff");
+ rect(x+27,y+22,9,5,"#00eaff");
+ glow("#00eaff",12);
+ rect(x+13,y+22,9,5,"#00eaff");
+ rect(x+27,y+22,9,5,"#00eaff");
+ noglow();
+
+ // Detail bahu
+ rect(x+1,y+39,8,6,"#00a9d0");
+ rect(x+41,y+39,8,6,"#00a9d0");
+
+ ctx.fillStyle="#00eaff";
+ ctx.font="bold 11px Arial";
+ ctx.fillText("TOM",x+8,y-12);
+}
+
+/* FIRMANN CHARACTER */
+function drawFirmann(x,y){
+ const bob=Math.sin(S.frame*.12)*4;
+ y+=bob;
+
+ ctx.fillStyle="#0009";
+ ctx.beginPath();
+ ctx.ellipse(x+25,H-82,30,6,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Kaki
+ rect(x+9,y+75,14,24,"#120c19");
+ rect(x+32,y+75,14,24,"#120c19");
+ rect(x+5,y+94,20,6,"#090812");
+ rect(x+30,y+94,21,6,"#090812");
+
+ // Mantel
+ rect(x+3,y+34,49,47,"#311225");
+ rect(x+9,y+38,36,37,"#52182f");
+ rect(x+5,y+35,44,5,"#a32148");
+
+ // Lengan
+ rect(x-4,y+42,12,34,"#351329");
+ rect(x+47,y+42,12,34,"#351329");
+
+ // Kepala
+ rect(x+11,y+4,33,35,"#b5b7c6");
+ rect(x+6,y+1,43,10,"#130c1c");
+
+ // Masker merah
+ rect(x+11,y+18,33,18,"#090812");
+ glow("#ff174f",16);
+ rect(x+14,y+21,10,5,"#ff174f");
+ rect(x+30,y+21,10,5,"#ff174f");
+ noglow();
+
+ rect(x+18,y+30,20,4,"#75122c");
+ rect(x+3,y+36,49,4,"#a32148");
+
+ ctx.fillStyle="#ff315d";
+ ctx.font="bold 11px Arial";
+ ctx.fillText("FIRMANN",x-3,y-12);
+}
+
+function drawBoss(){
+ let x=S.bossX-S.camera;
+ let y=H-190;
+
+ if(S.bossKind==="tom"){
+  // Arena Tom
+  rect(x-130,y-100,300,110,"#102337");
+  rect(x-120,y-96,280,6,"#00a9d0");
+  glow("#00dfff",16);
+  rect(x-115,y-92,270,3,"#00eaff");
+  noglow();
+
+  for(let i=0;i<6;i++){
+   rect(x-105+i*43,y-75,30,65,"#193e55");
+   rect(x-99+i*43,y-65,18,5,"#00dfff");
+   rect(x-99+i*43,y-42,18,5,"#00a9d0");
+  }
+  drawTom(x,y-8);
+
+  if(S.finalPhase){
+   glow("#00eaff",25);
+   ctx.strokeStyle="#00eaff";
+   ctx.lineWidth=3;
+   ctx.beginPath();
+   ctx.arc(x+23,y+40,55+Math.sin(S.frame*.2)*7,0,Math.PI*2);
+   ctx.stroke();
+   noglow();
+  }
+ }else{
+  rect(x-130,y-100,300,110,"#241020");
+  rect(x-120,y-96,280,6,"#ff174f");
+  glow("#ff174f",20);
+  rect(x-115,y-92,270,3,"#ff174f");
+  noglow();
+
+  for(let i=0;i<6;i++){
+   rect(x-105+i*43,y-75,30,65,"#39233d");
+   rect(x-99+i*43,y-65,18,5,"#ff315d");
+   rect(x-99+i*43,y-42,18,5,"#ff315d");
+  }
+  drawFirmann(x,y-8);
+
+  if(S.finalPhase){
+   glow("#ff174f",24);
+   ctx.strokeStyle="#ff174f";
+   ctx.lineWidth=3;
+   ctx.beginPath();
+   ctx.arc(x+25,y+40,55+Math.sin(S.frame*.2)*7,0,Math.PI*2);
+   ctx.stroke();
+   noglow();
+  }
+ }
+
+ if(S.stun){
+  ctx.fillStyle="#00eaff";
+  ctx.font="bold 15px Arial";
+  ctx.fillText("STUN!",x+5,y-35);
+ }
+}
+
+/* BULLET DRAW */
+function drawBullets(){
+ for(let b of S.bullets){
+  glow(b.ultimate?"#ffb52e":"#00eaff",b.ultimate?24:13);
+  rect(b.x-S.camera,b.y,b.ultimate?34:19,b.ultimate?12:5,b.ultimate?"#ffb52e":"#00eaff");
+  noglow();
+ }
+ for(let b of S.enemyBullets){
+  glow("#ff315d",13);
+  rect(b.x-S.camera,b.y,15,6,"#ff315d");
+  noglow();
+ }
+}
+
+function drawParticles(){
+ for(let p of S.particles){
+  ctx.globalAlpha=Math.max(0,p.life);
+  glow(p.color,8);
+  rect(p.x-S.camera,p.y,5,5,p.color);
+  noglow();
+  ctx.globalAlpha=1;
+ }
+}
+
+function draw(dt){
+ ctx.save();
+ if(S.shake>0)ctx.translate((Math.random()-.5)*S.shake,(Math.random()-.5)*S.shake);
+ background();
+ drawPlatforms();
+ drawProps();
+ if(S.door&&!S.boss)drawDoor();
+ S.enemies.forEach(drawEnemy);
+ if(S.boss)drawBoss();
+ drawPlayer();
+ drawBullets();
+ drawParticles();
+ ctx.restore();
+}
+
+/* MAIN LOOP */
+function loop(t){
+ let dt=Math.min((t-S.last)/1000||0,.035);
+ S.last=t;
+ S.frame++;
+
+ if(S.stun&&S.boss){
+  S.stunTime-=dt;
+  $("timer").textContent=Math.max(0,S.stunTime).toFixed(1);
+  if(S.stunTime<=0){
+   S.stun=false;
+   closeTerminal();
+   $("timer").classList.add("hidden");
+   toast(S.bossName+" RECOVERED!");
+   S.bossAttack=.5;
+  }
+ }
+
+ physics(dt);
+ draw(dt);
+ requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(t=>{S.last=t;loop(t)});
+</script>
+</body>
+</html>
